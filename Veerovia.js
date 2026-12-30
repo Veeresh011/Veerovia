@@ -5,18 +5,50 @@
   menu.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
 
-  // Animate sections as they scroll into view
+  // Marquee: repeat the words until they are wider than the screen, so there is never a gap
+  var ticker = document.querySelector('.ticker'), track = ticker.firstElementChild;
+  var words = track.innerHTML, copies = 0;
+  function fill() {
+    track.innerHTML = words;
+    var one = track.scrollWidth;
+    var n = Math.max(1, Math.ceil(ticker.offsetWidth / one));
+    if (n !== copies) {
+      copies = n;
+      track.style.animationDuration = (n * one / 40) + 's'; // 40px per second at any width
+    }
+    var half = words.repeat(n);
+    track.innerHTML = half + half; // two equal halves make a seamless loop
+  }
+  var lastWidth = innerWidth;
+  fill();
+  if (document.fonts) document.fonts.ready.then(function () { copies = 0; fill(); });
+  addEventListener('resize', function () {
+    if (innerWidth !== lastWidth) { lastWidth = innerWidth; fill(); }
+  });
+
+  // Animate every time something scrolls into view, going down or back up
   if ('IntersectionObserver' in window && !still) {
-    var seen = new IntersectionObserver(function (list) {
+    // one watcher plays the animation, another resets it only once it is well off screen (prevents flicker at the edges)
+    var enter = new IntersectionObserver(function (list) {
       list.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        var r = en.target.querySelector('.receipt');
+        var el = en.target, r = el.querySelector('.receipt');
+        if (en.intersectionRatio < 0.15 || !el.classList.contains('out')) return;
+        el.classList.remove('out');
+        if (el.classList.contains('reveal')) el.classList.add('in');
         if (r) r.classList.add('printing');
-        seen.unobserve(en.target);
       });
     }, { threshold: 0.15 });
-    document.querySelectorAll('.reveal').forEach(function (el) { seen.observe(el); });
+    var leave = new IntersectionObserver(function (list) {
+      list.forEach(function (en) {
+        if (en.isIntersecting) return;
+        var el = en.target, r = el.querySelector('.receipt');
+        el.style.setProperty('--from', en.boundingClientRect.top < 0 ? '-34px' : '34px');
+        el.classList.remove('in');
+        el.classList.add('out');
+        if (r) r.classList.remove('printing');
+      });
+    }, { rootMargin: '60px 0px' });
+    document.querySelectorAll('.reveal, .hero').forEach(function (el) { leave.observe(el); enter.observe(el); });
     // let hover effects work again after the entrance animation
     document.addEventListener('animationend', function (e) { if (e.target.classList.contains('reveal')) e.target.classList.remove('in'); });
   }

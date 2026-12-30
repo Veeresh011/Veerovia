@@ -84,7 +84,9 @@ footer{background:var(--deep);text-align:center;padding-block:56px;color:var(--b
 .foot-mark{height:56px}
 .tag{font:italic 500 1.5rem var(--ital);color:var(--gold);margin:12px 0}
 .reveal.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(34px)}}
+@media screen{.reveal.out{opacity:0}
+.hero.out h1 span,.hero.out .lead,.hero.out .mv,.hero.out .ma{animation:none;opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(var(--from,34px))}}
 @keyframes drop{from{opacity:0;transform:translateY(-70px)}}
 @keyframes lift{from{opacity:0;transform:translateY(70px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
