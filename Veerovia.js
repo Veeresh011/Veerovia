@@ -26,33 +26,6 @@
     if (innerWidth !== lastWidth) { lastWidth = innerWidth; fill(); }
   });
 
-  // Animate every time something scrolls into view, going down or back up
-  if ('IntersectionObserver' in window && !still) {
-    // one watcher plays the animation, another resets it only once it is well off screen (prevents flicker at the edges)
-    var enter = new IntersectionObserver(function (list) {
-      list.forEach(function (en) {
-        var el = en.target, r = el.querySelector('.receipt');
-        if (en.intersectionRatio < 0.15 || !el.classList.contains('out')) return;
-        el.classList.remove('out');
-        if (el.classList.contains('reveal')) el.classList.add('in');
-        if (r) r.classList.add('printing');
-      });
-    }, { threshold: 0.15 });
-    var leave = new IntersectionObserver(function (list) {
-      list.forEach(function (en) {
-        if (en.isIntersecting) return;
-        var el = en.target, r = el.querySelector('.receipt');
-        el.style.setProperty('--from', en.boundingClientRect.top < 0 ? '-34px' : '34px');
-        el.classList.remove('in');
-        el.classList.add('out');
-        if (r) r.classList.remove('printing');
-      });
-    }, { rootMargin: '60px 0px' });
-    document.querySelectorAll('.reveal, .hero').forEach(function (el) { leave.observe(el); enter.observe(el); });
-    // let hover effects work again after the entrance animation
-    document.addEventListener('animationend', function (e) { if (e.target.classList.contains('reveal')) e.target.classList.remove('in'); });
-  }
-
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
       function fail() { b.textContent = 'Select the text to copy'; }
