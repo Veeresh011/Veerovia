@@ -179,13 +179,36 @@ html.js-enabled .reveal.in {
 .receipt .r-sub:last-child{margin-top:16px}
 .printing .row:nth-of-type(n){animation-delay:.3s}
 
-/* Remove mobile tap highlight */
-a,
-button {
+
+/* =====================================
+   VEEROVIA - REMOVE MOBILE BLUE TAP FLASH
+===================================== */
+
+/* Remove default tap highlight from the entire website */
+html,
+body,
+body * {
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none;
+}
+
+/* Remove mobile browser default button styling */
+button,
+a {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Remove blue background on tap/focus */
+a:active,
+button:active {
+    background-color: transparent;
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Remove blue tap flash on mobile */
-html {
-    -webkit-tap-highlight-color: transparent;
+/* Preserve your gold keyboard focus indicator */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
 }
