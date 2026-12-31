@@ -180,7 +180,6 @@ html.js-enabled .reveal.in {
 .printing .row:nth-of-type(n){animation-delay:.3s}
 
 /* Remove blue tap highlight on mobile */
-button,
-.category-btn {
+button {
     -webkit-tap-highlight-color: transparent;
 }
