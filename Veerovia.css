@@ -179,11 +179,13 @@ html.js-enabled .reveal.in {
 .receipt .r-sub:last-child{margin-top:16px}
 .printing .row:nth-of-type(n){animation-delay:.3s}
 
-/* Remove blue tap highlight on mobile */
+/* Remove mobile tap highlight */
+a,
 button {
     -webkit-tap-highlight-color: transparent;
 }
 
-button:focus {
-    outline: none;
+/* Remove blue tap flash on mobile */
+html {
+    -webkit-tap-highlight-color: transparent;
 }
