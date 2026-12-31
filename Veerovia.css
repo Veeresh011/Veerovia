@@ -183,3 +183,7 @@ html.js-enabled .reveal.in {
 button {
     -webkit-tap-highlight-color: transparent;
 }
+
+button:focus {
+    outline: none;
+}
