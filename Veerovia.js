@@ -5,26 +5,51 @@
   menu.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
 
-  // Marquee: repeat the words until they are wider than the screen, so there is never a gap
-  var ticker = document.querySelector('.ticker'), track = ticker.firstElementChild;
-  var words = track.innerHTML, copies = 0;
-  function fill() {
-    track.innerHTML = words;
-    var one = track.scrollWidth;
-    var n = Math.max(1, Math.ceil(ticker.offsetWidth / one));
-    if (n !== copies) {
-      copies = n;
-      track.style.animationDuration = (n * one / 40) + 's'; // 40px per second at any width
-    }
-    var half = words.repeat(n);
-    track.innerHTML = half + half; // two equal halves make a seamless loop
-  }
-  var lastWidth = innerWidth;
-  fill();
-  if (document.fonts) document.fonts.ready.then(function () { copies = 0; fill(); });
-  addEventListener('resize', function () {
-    if (innerWidth !== lastWidth) { lastWidth = innerWidth; fill(); }
-  });
+  
+// Repeat scroll animations in both directions
+if ('IntersectionObserver' in window && !still) {
+
+    document.documentElement.classList.add('js-enabled');
+
+    var scrollObserver = new IntersectionObserver(function (entries) {
+
+        entries.forEach(function (entry) {
+
+            var element = entry.target;
+
+            if (entry.isIntersecting) {
+
+                // Element enters the screen
+                element.classList.add('in');
+
+                // Restart receipt animation when applicable
+                var receipt = element.querySelector('.receipt');
+
+                if (receipt) {
+                    receipt.classList.remove('printing');
+                    void receipt.offsetWidth;
+                    receipt.classList.add('printing');
+                }
+
+            } else {
+
+                // Element leaves the screen
+                element.classList.remove('in');
+
+            }
+
+        });
+
+    }, {
+        threshold: 0.10
+    });
+
+    document.querySelectorAll('.reveal').forEach(function (element) {
+        scrollObserver.observe(element);
+    });
+
+}
+
 
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -75,3 +100,31 @@
   }
   addEventListener('resize', size); size(); draw();
 })();
+
+
+// Seamless infinite marquee
+var ticker = document.querySelector('.ticker');
+var tickerTrack = document.querySelector('.ticker-track');
+
+if (ticker && tickerTrack) {
+    var firstGroup = tickerTrack.querySelector('.ticker-group');
+
+    function setupMarquee() {
+        var distance = firstGroup.getBoundingClientRect().width;
+
+        tickerTrack.style.setProperty(
+            '--ticker-distance',
+            distance + 'px'
+        );
+
+        while (tickerTrack.scrollWidth < ticker.clientWidth + distance) {
+            var clone = firstGroup.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            tickerTrack.appendChild(clone);
+        }
+    }
+
+    setupMarquee();
+
+    window.addEventListener('resize', setupMarquee);
+}
